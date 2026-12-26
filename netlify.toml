@@ -1,0 +1,6 @@
+[build]
+  command = "npm run build && mkdir -p dist && cp public/app.js public/style.css dist/ && cp public/demo.html dist/index.html"
+  publish = "dist"
+
+[build.environment]
+  NODE_VERSION = "24"
