@@ -1,0 +1,15 @@
+name: Test student directory
+on: [push, pull_request]
+jobs:
+  integration:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+      - run: docker compose up -d --build
+      - run: curl --retry 15 --retry-connrefused --retry-delay 2 -fsS http://127.0.0.1:3000/api/students
+      - run: API_URL=http://127.0.0.1:3000/api/students npm test
+      - if: always()
+        run: docker compose logs web

@@ -1,0 +1,26 @@
+services:
+  db:
+    image: mysql:8.4
+    environment:
+      MYSQL_DATABASE: roster
+      MYSQL_USER: roster
+      MYSQL_PASSWORD: localdemo
+      MYSQL_RANDOM_ROOT_PASSWORD: "yes"
+    volumes:
+      - records:/var/lib/mysql
+    healthcheck:
+      test: ["CMD", "mysql", "-h127.0.0.1", "-uroster", "-plocaldemo", "roster", "-e", "SELECT 1"]
+      interval: 4s
+      retries: 30
+  web:
+    build: .
+    depends_on:
+      db:
+        condition: service_healthy
+    environment:
+      HOST: 0.0.0.0
+      DATABASE_URL: mysql://roster:localdemo@db:3306/roster
+    ports:
+      - "127.0.0.1:3000:3000"
+volumes:
+  records:
